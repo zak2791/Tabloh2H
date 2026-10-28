@@ -128,8 +128,10 @@ MainWindow::MainWindow(QWidget *parent) :
     process.setProgram("getmac");
     process.start();
     process.waitForFinished (); // Ожидание завершения процесса запуска, тайм-аут 30 с, затем блокировка контакта
-    QRegularExpression re("^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})|([0-9a-fA-F]{4}\\.[0-9a-fA-F]{4}\\.[0-9a-fA-F]{4})$");
+    static QRegularExpression re("^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})|([0-9a-fA-F]{4}\\.[0-9a-fA-F]{4}\\.[0-9a-fA-F]{4})$");
     serialNumberMac = "";
+    static QRegularExpression expr("\\s+");
+    QRegularExpressionMatch match;
     while(1){
         char buf[1024];
         qint64 lineLength = process.readLine(buf, sizeof(buf));
@@ -137,7 +139,8 @@ MainWindow::MainWindow(QWidget *parent) :
             break;
         }
         QString s = QString::fromUtf8(buf);
-        QList<QString> list = s.split(QRegularExpression("\\s+"));
+
+        QList<QString> list = s.split(expr);
         foreach(auto each, list){
             QRegularExpressionMatch match = re.match(each);
             if (match.hasMatch()) {
@@ -152,7 +155,8 @@ MainWindow::MainWindow(QWidget *parent) :
     process.start();
     process.waitForFinished (); // Ожидание завершения процесса запуска, тайм-аут 30 с, затем блокировка контакта
     QString s;
-    while(true){
+    int count = 100;
+    while(--count){
         s = QString::fromLocal8Bit(process.readLine());
         if(s.contains("SerialNumber"))
             break;
@@ -242,8 +246,8 @@ int MainWindow::func(int num){
 QString MainWindow::calculateCode(QString serial)
 {
     int lenString = serial.length();
-    int myListStart[lenString];
-    int myListEnd[lenString];
+    QList<int> myListStart(lenString);
+    QList<int> myListEnd(lenString);
     for(int i=0; i < lenString; i++)
         myListStart[i] = serial.at(i).toLatin1();
 
@@ -261,9 +265,8 @@ QString MainWindow::calculateCode(QString serial)
 
 void MainWindow::slotRegistration()
 {
-    //qDebug()<<"slotReg";
 
-    QString code;// = calculateCode(serialNumber);
+    QString code;
     while(1){
         int ret = frmCode->exec();
         if(ret == 1){
@@ -272,7 +275,7 @@ void MainWindow::slotRegistration()
             else
                 code = calculateCode(serialNumberMac);
 
-            if(ui_code.leCode->text() == code){
+            if(ui_code.leCode->text() == code && code != ""){
                 settings->beginGroup("code");
                 if(ui_code.rbBios->isChecked()) {
                     settings->setValue("codeBios", code);
@@ -283,18 +286,10 @@ void MainWindow::slotRegistration()
                     settings->setValue("codeMacAddr", code);
                 }
                 settings->endGroup();
-                //tvScreen->removeLogo();
                 registration->setEnabled(false);
-                //emit sigRegistration();
-                //static_cast<PCScreen*>(centralWidget())->slotRegistration();
                 break;
-            }else{
-                //frmCode->leCode->setText("");
-                //break;
             }
         }else{
-            //delete frmCode;
-            //tvScreen->removeLogo();
             break;
         }
     }
@@ -338,25 +333,17 @@ void MainWindow::selectLogo(bool)
         ui->logoRus->setChecked(false);
         emit sigLogo(false);
     }
-
-    //qDebug()<<sender()->objectName();
 }
 
 void MainWindow::closeEvent(QCloseEvent* e){
-    //qDebug()<<"closeMain";
     int ret = QMessageBox::question(this, tr("Выход"),
                                     tr("Вы уверены?"),
                                     QMessageBox::Yes | QMessageBox::No
                                     );
     if(ret == QMessageBox::Yes){
-        //emit sigExit();
-
-
         PCScreen* ps = (PCScreen*)centralWidget();
-        //delete ps;
         ps->close();
         e->accept();
-        //qApp->exit(0);
     }
     else
         e->ignore();
@@ -397,7 +384,6 @@ void MainWindow::openFile(){
 
 void MainWindow::choiceFile(){
     QAction* action = static_cast<QAction*>(sender());
-    qDebug()<<action->text();
     action->setChecked(true);
     fileSportsmens = action->text();
 

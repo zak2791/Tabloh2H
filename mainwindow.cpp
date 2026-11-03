@@ -1,6 +1,6 @@
 #include "mainwindow.h"
 #include "pcscreen.h"
-//#include <QRegExp>
+#include "qcryptographichash.h"
 #include "ui_mainwindow.h"
 
 #include <QMessageBox>
@@ -125,77 +125,119 @@ MainWindow::MainWindow(QWidget *parent) :
 
     //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     QProcess process(this);
-    process.setProgram("getmac");
-    process.start();
-    process.waitForFinished (); // Ожидание завершения процесса запуска, тайм-аут 30 с, затем блокировка контакта
-    static QRegularExpression re("^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})|([0-9a-fA-F]{4}\\.[0-9a-fA-F]{4}\\.[0-9a-fA-F]{4})$");
-    serialNumberMac = "";
-    static QRegularExpression expr("\\s+");
-    QRegularExpressionMatch match;
-    while(1){
-        char buf[1024];
-        qint64 lineLength = process.readLine(buf, sizeof(buf));
-        if (lineLength == -1) {
-            break;
-        }
-        QString s = QString::fromUtf8(buf);
+    // process.setProgram("getmac");
+    // process.start();
+    // process.waitForFinished (); // Ожидание завершения процесса запуска, тайм-аут 30 с, затем блокировка контакта
+    // static QRegularExpression re("^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})|([0-9a-fA-F]{4}\\.[0-9a-fA-F]{4}\\.[0-9a-fA-F]{4})$");
+    // serialNumberMac = "";
+    // static QRegularExpression expr("\\s+");
+    // QRegularExpressionMatch match;
+    // while(1){
+    //     char buf[1024];
+    //     qint64 lineLength = process.readLine(buf, sizeof(buf));
+    //     if (lineLength == -1) {
+    //         break;
+    //     }
+    //     QString s = QString::fromUtf8(buf);
 
-        QList<QString> list = s.split(expr);
-        foreach(auto each, list){
-            QRegularExpressionMatch match = re.match(each);
-            if (match.hasMatch()) {
-                serialNumberMac = each;
-                break;
-            }
-        }
-    }
+    //     QList<QString> list = s.split(expr);
+    //     foreach(auto each, list){
+    //         QRegularExpressionMatch match = re.match(each);
+    //         if (match.hasMatch()) {
+    //             serialNumberMac = each;
+    //             break;
+    //         }
+    //     }
+    // }
+
+    QString s;
+    int count = 10;
 
     process.setProgram("wmic");
     process.setArguments({"bios", "get", "serialnumber"});
     process.start();
     process.waitForFinished (); // Ожидание завершения процесса запуска, тайм-аут 30 с, затем блокировка контакта
-    QString s;
-    int count = 100;
+
     while(--count){
         s = QString::fromLocal8Bit(process.readLine());
-        if(s.contains("SerialNumber"))
+        if(s.contains("SerialNumber")){
+            serialNumberBios = QString::fromLocal8Bit(process.readLine()).simplified();
             break;
+        }
+        serialNumberBios = "NO_BIOS";
     }
 
-    serialNumberBios = QString::fromLocal8Bit(process.readLine()).simplified();
-    qDebug()<<serialNumberBios;
+    process.setArguments({"csproduct", "get", "UUID"});
+    process.start();
+    process.waitForFinished (); // Ожидание завершения процесса запуска, тайм-аут 30 с, затем блокировка контакта
+
+    count = 10;
+    while(--count){
+        s = QString::fromLocal8Bit(process.readLine());
+        if(s.contains("UUID")){
+            serialNumberUuid = QString::fromLocal8Bit(process.readLine()).simplified();
+            break;
+        }
+        serialNumberUuid = "NO_UUID";
+    }
+
+
+
+    process.close();
+
+    process.start("cmd.exe", {"/c", "vol C:"});
+    process.waitForFinished (); // Ожидание завершения процесса запуска, тайм-аут 30 с, затем блокировка контакта
+
+    count = 10;
+    serialNumberVolume = "NO_DISK";
+    while(--count){
+        s = QString::fromLocal8Bit(process.readLine());
+        if(s.contains(":")){
+            QStringList list = s.split(":");
+            if(list.length() == 2)
+                serialNumberVolume = list.at(1).simplified();
+            break;
+        }
+    }
+
     QSettings settings("settings.ini", QSettings::IniFormat);
     settings.beginGroup("code");
-    QString codeBios(settings.value("codeBios", "").toString());
-    QString codeMacAddr(settings.value("codeMacAddr", "").toString());
+    QString hashCode(settings.value("hashCode", "").toString());
     settings.endGroup();
 
-    if(codeBios != ""){
-        readCode = codeBios;
-        serialNumber = serialNumberBios;
+    QString combined = serialNumberBios + "|" + serialNumberUuid + "|" + serialNumberVolume;
+    QByteArray hash = QCryptographicHash::hash(combined.toUtf8(), QCryptographicHash::Sha256);
+    foreach(QChar each, hash){
+        QString s;
+        s = QString::number(each.unicode(), 16);
+        s = s.length() == 1 ? "0" + s : s;
+        serialNumber.append(s);
     }
-    else if(codeMacAddr != ""){
-        readCode = codeMacAddr;
-        serialNumber = serialNumberMac;
-    }
+
+    // if(codeBios != ""){
+    //     readCode = codeBios;
+    //     serialNumber = serialNumberBios;
+    // }
+    // else if(codeMacAddr != ""){
+    //     readCode = codeMacAddr;
+    //     serialNumber = serialNumberMac;
+    // }
+
+    //if(hashCode != "")
+    //    readCode = hashCode;
 
     frmCode = new QDialog;
 
     ui_code.setupUi(frmCode);
-    ui_code.leID->setText(serialNumberBios);
+    ui_code.leID->setText(serialNumber);
     frmCode->setModal(true);
     leId = ui_code.leID;
-    connect(ui_code.rbBios, SIGNAL(toggled(bool)), this, SLOT(slotChangeId(bool)));
 
     QString code = calculateCode(serialNumber);
 
-    //connect(centralWidget();
-
-    if(code == readCode && code != ""){
+    if(code == hashCode && code != ""){
         registration->setEnabled(false);
-        //emit sigRegistration();
-        //static_cast<PCScreen*>(centralWidget())->slotRegistration();
-
+        isDemo = false;
     }
 
 }
@@ -203,31 +245,6 @@ MainWindow::MainWindow(QWidget *parent) :
 MainWindow::~MainWindow()
 {
     delete ui;
-}
-
-// void MainWindow::slotAcceptSettingsObs(){
-//     settings->beginGroup("obs");
-//     settings->setValue("port", uiObs.Port->value());
-//     settings->setValue("ipAddr", uiObs.IpAddress->text());
-//     settings->setValue("password", uiObs.Password->text());
-//     settings->setValue("turnObs", uiObs.cbConnectToOBS->isChecked());
-//     settings->endGroup();
-// }
-
-// void MainWindow::slotRejectSettingsObs(){
-//     settings->beginGroup("obs");
-//     uiObs.Port->setValue(settings->value("port", 4455).toInt());
-//     uiObs.IpAddress->setText(settings->value("ipAddr", "localhost").toString());
-//     uiObs.Password->setText(settings->value("password", "").toString());
-//     settings->endGroup();
-// }
-
-void MainWindow::slotChangeId(bool b)
-{
-    if(b)
-        leId->setText(serialNumberBios);
-    else
-        leId->setText(serialNumberMac);
 }
 
 int MainWindow::func(int num){
@@ -265,28 +282,17 @@ QString MainWindow::calculateCode(QString serial)
 
 void MainWindow::slotRegistration()
 {
-
     QString code;
     while(1){
         int ret = frmCode->exec();
         if(ret == 1){
-            if(ui_code.rbBios->isChecked())
-                code = calculateCode(serialNumberBios);
-            else
-                code = calculateCode(serialNumberMac);
-
+            code = calculateCode(serialNumber);
             if(ui_code.leCode->text() == code && code != ""){
                 settings->beginGroup("code");
-                if(ui_code.rbBios->isChecked()) {
-                    settings->setValue("codeBios", code);
-                    settings->setValue("codeMacAddr", "");
-                }
-                else {
-                    settings->setValue("codeBios", "");
-                    settings->setValue("codeMacAddr", code);
-                }
+                settings->setValue("hashCode", code);
                 settings->endGroup();
                 registration->setEnabled(false);
+                emit sigRegistration();
                 break;
             }
         }else{

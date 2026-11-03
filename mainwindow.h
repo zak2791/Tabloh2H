@@ -35,6 +35,7 @@ public:
     QString getFileSportsmens(void);
     //Ui::dlgObs uiObs;
     bool getStatusRegistration(void){return registration->isEnabled();};
+    bool getDemo(){return isDemo;}
 
 private:
     Ui::MainWindow *ui;
@@ -51,14 +52,17 @@ private:
     Ui::dlgVersion uiVersion;
     QDialog* dlg;
     QSettings* settings;
-    QString serialNumberMac;
+    //QString serialNumberMac;
     QString serialNumberBios;
+    QString serialNumberVolume;
+    QString serialNumberUuid;
     int func(int);
     QLineEdit* leId;
     QDialog* frmCode;
     Ui::dlgCode ui_code;
-    QString readCode = "";
+    //QString readCode = "";
     QString serialNumber = "";
+    bool isDemo = true;
 
 private slots:
     void openFile(void);
@@ -69,14 +73,14 @@ private slots:
     // void slotRejectSettingsObs(void);
     void slotRegistration(void);
     QString calculateCode(QString);
-    void slotChangeId(bool);
+    //void slotChangeId(bool);
 
 signals:
     void newFile(void);
     void variant(int);  //0-без видео, 1-с видео
     void sigLogo(bool);
     void sigExit(void);
-    //void sigRegistration(void);
+    void sigRegistration(void);
 
 };
 

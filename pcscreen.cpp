@@ -69,6 +69,7 @@ PCScreen::PCScreen(MainWindow* mw, QWidget * parent) : QWidget(parent){
 
 
 
+
     col_red = "white";
     col_blue = "white";
 
@@ -269,10 +270,14 @@ PCScreen::PCScreen(MainWindow* mw, QWidget * parent) : QWidget(parent){
 
     videoControl = new VideoReplayControl(this);
     cameraController = new CameraController(this);
+    if(!mainwin->getDemo())
+        videoControl->offDemo();
 
     connect(videoControl, &VideoReplayControl::sigStreamUrl, cameraController, &CameraController::setStreamUrl);
     connect(videoControl, &VideoReplayControl::sigStreamKey, cameraController, &CameraController::setStreamKey);
     connect(videoControl, &VideoReplayControl::sigStreamCam, cameraController, &CameraController::setStreamCam);
+
+    connect(mainwin, &MainWindow::sigRegistration, videoControl, &VideoReplayControl::offDemo);
 
     grid = new QGridLayout(this);
     grid->setObjectName("grid");

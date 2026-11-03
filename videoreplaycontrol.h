@@ -36,6 +36,7 @@ private:
     QProcess* procRead;
     QProcess* procRecord;
     bool isAudio = false;
+    bool isDemo = true;
 
     //QProcess* procRecord;
 
@@ -92,6 +93,7 @@ private:
     SvgButton* btnPlayLast;
     SvgButton* btnPlay;
     QString filterStreamVk;
+    QString filterDemo;
 
     SettingsVideoReplay* videoSettings;
 
@@ -139,6 +141,7 @@ public slots:
     void setDelaySound(QString delay){delaySound = delay;}
     void setDelayPicture(QString delay){delayPicture = delay;}
     void showVideoSettings(void){videoSettings->show();}
+    void offDemo(void){isDemo = false;}
 
 signals:
     void sigShowPlayer(void);

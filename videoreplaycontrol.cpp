@@ -362,6 +362,7 @@ VideoReplayControl::VideoReplayControl(QWidget *parent)
                      "drawbox=iw-w-%1*2 :ih-%2-2*%1: (iw-%1*10)*0.35: %2:black:t=fill, "
                      "drawtext=fontsize=%2/2.5:fontcolor=white:fontfile=arial.ttf:textfile=name_red.txt: x=w-(w-%1*10)*0.35-%1*2+(%2-th)/2: y=h-%2-2*%1+(%2-th)/2: reload=1: line_spacing=5";
 
+    filterDemo = "drawtext=fontsize=h/1.5:fontcolor=red@0.5:x=w/2-h/4:y=h/2-h/3:fontfile=arial.ttf:text='?'";
     videoSettings = new SettingsVideoReplay(this);
     connect(videoSettings, &SettingsVideoReplay::sigShowReplayOnTv, this, &VideoReplayControl::sigShowReplayOnTv);
     connect(videoSettings, &SettingsVideoReplay::sigShowControlUsb, this, &VideoReplayControl::sigShowControlUsb);
@@ -529,11 +530,17 @@ void VideoReplayControl::startReadCams()
         if(camToVk > 0)
             args += argsAudio;
         if(urlWebCam1 != ""){
-            args<<"-map"<<"0"<<"-g"<<"10"<<"-c:v"<<codec<<"-b:v"<<"6M"<<"-f"<<"mpegts"<<"udp://127.0.0.1:5000";
+            if(isDemo)
+                args<<"-map"<<"0"<<"-g"<<"10"<<"-c:v"<<codec<<"-vf"<<filterDemo<<"-b:v"<<"6M"<<"-f"<<"mpegts"<<"udp://127.0.0.1:5000";
+            else
+                args<<"-map"<<"0"<<"-g"<<"10"<<"-c:v"<<codec<<"-b:v"<<"6M"<<"-f"<<"mpegts"<<"udp://127.0.0.1:5000";
             args<<"-map"<<"0:v"<<"-c:v"<<codec<<"-r"<<"5"<<"-f"<<"mpegts"<<"udp://127.0.0.1:5001";
         }
         else{
-            args<<"-map"<<"0"<<"-g"<<"10"<<"-c:v"<<"copy"<<"-f"<<"mpegts"<<"udp://127.0.0.1:5000";
+            if(isDemo)
+                args<<"-map"<<"0"<<"-g"<<"10"<<"-vf"<<filterDemo<<"-f"<<"mpegts"<<"udp://127.0.0.1:5000";
+            else
+                args<<"-map"<<"0"<<"-g"<<"10"<<"-c:v"<<"copy"<<"-f"<<"mpegts"<<"udp://127.0.0.1:5000";
             args<<"-map"<<"0:v"<<"-c:v"<<"copy"<<"-r"<<"5"<<"-f"<<"mpegts"<<"udp://127.0.0.1:5001";
         }
         if(camToVk == 1){
@@ -552,11 +559,17 @@ void VideoReplayControl::startReadCams()
         if(camToVk > 0)
             args += argsAudio;
         if(urlWebCam2 != ""){
-            args<<"-map"<<"0"<<"-g"<<"10"<<"-c:v"<<codec<<"-b:v"<<"6M"<<"-f"<<"mpegts"<<"udp://127.0.0.1:5000";
+            if(isDemo)
+                args<<"-map"<<"0"<<"-g"<<"10"<<"-c:v"<<codec<<"-vf"<<filterDemo<<"-b:v"<<"6M"<<"-f"<<"mpegts"<<"udp://127.0.0.1:5000";
+            else
+                args<<"-map"<<"0"<<"-g"<<"10"<<"-c:v"<<codec<<"-b:v"<<"6M"<<"-f"<<"mpegts"<<"udp://127.0.0.1:5000";
             args<<"-map"<<"0:v"<<"-c:v"<<codec<<"-r"<<"5"<<"-f"<<"mpegts"<<"udp://127.0.0.1:5002";
         }
         else{
-            args<<"-map"<<"0"<<"-g"<<"10"<<"-c:v"<<"copy"<<"-f"<<"mpegts"<<"udp://127.0.0.1:5000";
+            if(isDemo)
+                args<<"-map"<<"0"<<"-g"<<"10"<<"-vf"<<filterDemo<<"-f"<<"mpegts"<<"udp://127.0.0.1:5000";
+            else
+                args<<"-map"<<"0"<<"-g"<<"10"<<"-c:v"<<"copy"<<"-f"<<"mpegts"<<"udp://127.0.0.1:5000";
             args<<"-map"<<"0:v"<<"-c:v"<<"copy"<<"-r"<<"5"<<"-f"<<"mpegts"<<"udp://127.0.0.1:5002";
         }
         if(camToVk == 2){
@@ -574,7 +587,10 @@ void VideoReplayControl::startReadCams()
         args += argsInput3;
         if(camToVk > 0)
             args += argsAudio;
-        args<<"-map"<<"0"<<"-g"<<"10"<<"-vcodec"<<"copy"<<"-f"<<"mpegts"<<"udp://127.0.0.1:5000";
+        if(isDemo)
+            args<<"-map"<<"0"<<"-g"<<"10"<<"-vf"<<filterDemo<<"-f"<<"mpegts"<<"udp://127.0.0.1:5000";
+        else
+            args<<"-map"<<"0"<<"-g"<<"10"<<"-vcodec"<<"copy"<<"-f"<<"mpegts"<<"udp://127.0.0.1:5000";
         args<<"-map"<<"0:v"<<"-vcodec"<<"copy"<<"-r"<<"5"<<"-f"<<"mpegts"<<"udp://127.0.0.1:5003";
         if(camToVk == 3){
             args<<"-map"<<"0:v"<<"-map"<<"1:a"<<"-vf"<<filter<<"-b:v"<<"3M";
@@ -590,12 +606,29 @@ void VideoReplayControl::startReadCams()
             args += argsAudio;
         args<<"-map"<<"0";
         args<<"-map"<<"1";
-        args<<"-g"<<"10"<<"-c:v:0";
-        if(urlWebCam1 != "") args<<codec;//<<"-b:v:0"<<"6M";
-        else args<<"copy";
-        args<<"-c:v:1";
-        if(urlWebCam2 != "") args<<codec;//<<"-b:v:1"<<"6M";
-        else args<<"copy";
+        args<<"-g"<<"10";
+        if(urlWebCam1 != ""){
+            args<<"-c:v:0"<<codec;
+            if(isDemo)
+                args<<"-vf"<<filterDemo;
+        }
+        else{
+            if(isDemo)
+                args<<"-vf"<<filterDemo;
+            else
+                args<<"-c:v:0"<<"copy";
+        }
+        if(urlWebCam2 != ""){
+            args<<"-c:v:1"<<codec;
+            if(isDemo)
+                args<<"-vf"<<filterDemo;
+        }
+        else{
+            if(isDemo)
+                args<<"-vf"<<filterDemo;
+            else
+                args<<"-c:v:1"<<"copy";
+        }
         args<<"-f"<<"mpegts"<<"udp://127.0.0.1:5000";
         args<<"-map"<<"0:v"<<"-c:v";
         if(urlWebCam1 != "") args<<codec;
@@ -633,14 +666,28 @@ void VideoReplayControl::startReadCams()
             args += argsAudio;
         args<<"-map"<<"0";
         args<<"-map"<<"1";
-        args<<"-g"<<"10"<<"-c:v:0";
-        if(urlWebCam1 != "") args<<codec;
-        else args<<"copy";
-        args<<"-c:v:1"<<"copy";
+        args<<"-g"<<"10";
+        if(urlWebCam1 != ""){
+            args<<"-c:v:0"<<codec;
+            if(isDemo)
+                args<<"-vf"<<filterDemo;
+        }
+        else{
+            if(isDemo)
+                args<<"-vf"<<filterDemo;
+            else
+                args<<"-c:v:0"<<"copy";
+        }
+        if(isDemo)
+            args<<"-vf"<<filterDemo;
+        else
+            args<<"-c:v:1"<<"copy";
         args<<"-b:v"<<"3M"<<"-f"<<"mpegts"<<"udp://127.0.0.1:5000";
         args<<"-map"<<"0:v"<<"-c:v";
-        if(urlWebCam1 != "") args<<codec;
-        else args<<"copy";
+        if(urlWebCam1 != "")
+            args<<codec;
+        else
+            args<<"copy";
         args<<"-r"<<"5"<<"-f"<<"mpegts"<<"udp://127.0.0.1:5001";
         args<<"-map"<<"1:v"<<"-vcodec"<<"copy"<<"-r"<<"5"<<"-f"<<"mpegts"<<"udp://127.0.0.1:5003";    
         if(camToVk == 1){
@@ -663,10 +710,22 @@ void VideoReplayControl::startReadCams()
             args += argsAudio;
         args<<"-map"<<"0";
         args<<"-map"<<"1";
-        args<<"-g"<<"10"<<"-c:v:0";
-        if(urlWebCam2 != "") args<<codec;
-        else args<<"copy";
-        args<<"-c:v:1"<<"copy";
+        args<<"-g"<<"10";
+        if(urlWebCam2 != ""){
+            args<<"-c:v:0"<<codec;
+            if(isDemo)
+                args<<"-vf"<<filterDemo;
+        }
+        else{
+            if(isDemo)
+                args<<"-vf"<<filterDemo;
+            else
+                args<<"-c:v:0"<<"copy";
+        }
+        if(isDemo)
+            args<<"-vf"<<filterDemo;
+        else
+            args<<"-c:v:1"<<"copy";
         args<<"-b:v"<<"3M"<<"-f"<<"mpegts"<<"udp://127.0.0.1:5000";
         args<<"-map"<<"0:v"<<"-c:v";
         if(urlWebCam2 != "") args<<codec;
@@ -695,13 +754,33 @@ void VideoReplayControl::startReadCams()
         args<<"-map"<<"0";
         args<<"-map"<<"1";
         args<<"-map"<<"2";
-        args<<"-g"<<"10"<<"-c:v:0";
-        if(urlWebCam1 != "") args<<codec;
-        else args<<"copy";
-        args<<"-c:v:1";
-        if(urlWebCam2 != "") args<<codec;
-        else args<<"copy";
-        args<<"-c:v:2"<<"copy";
+        args<<"-g"<<"10";
+        if(urlWebCam1 != ""){
+            args<<"-c:v:0"<<codec;
+            if(isDemo)
+                args<<"-vf"<<filterDemo;
+        }
+        else{
+            if(isDemo)
+                args<<"-vf"<<filterDemo;
+            else
+                args<<"-c:v:0"<<"copy";
+        }
+        if(urlWebCam2 != ""){
+            args<<"-c:v:1"<<codec;
+            if(isDemo)
+                args<<"-vf"<<filterDemo;
+        }
+        else{
+            if(isDemo)
+                args<<"-vf"<<filterDemo;
+            else
+                args<<"-c:v:1"<<"copy";
+        }
+        if(isDemo)
+            args<<"-vf"<<filterDemo;
+        else
+            args<<"-c:v:2"<<"copy";
         args<<"-b:v"<<"3M"<<"-f"<<"mpegts"<<"udp://127.0.0.1:5000";
         args<<"-map"<<"0:v"<<"-c:v";
         if(urlWebCam1 != "") args<<codec;

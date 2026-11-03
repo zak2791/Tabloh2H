@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>252</width>
-    <height>230</height>
+    <width>450</width>
+    <height>182</height>
    </rect>
   </property>
   <property name="sizePolicy">
@@ -18,18 +18,18 @@
   </property>
   <property name="minimumSize">
    <size>
-    <width>252</width>
-    <height>230</height>
+    <width>450</width>
+    <height>182</height>
    </size>
   </property>
   <property name="maximumSize">
    <size>
-    <width>252</width>
-    <height>230</height>
+    <width>450</width>
+    <height>182</height>
    </size>
   </property>
   <property name="focusPolicy">
-   <enum>Qt::NoFocus</enum>
+   <enum>Qt::FocusPolicy::NoFocus</enum>
   </property>
   <property name="windowTitle">
    <string>Ввод кода</string>
@@ -38,8 +38,8 @@
    <property name="geometry">
     <rect>
      <x>10</x>
-     <y>190</y>
-     <width>231</width>
+     <y>140</y>
+     <width>421</width>
      <height>32</height>
     </rect>
    </property>
@@ -47,18 +47,18 @@
     <locale language="English" country="UnitedStates"/>
    </property>
    <property name="orientation">
-    <enum>Qt::Horizontal</enum>
+    <enum>Qt::Orientation::Horizontal</enum>
    </property>
    <property name="standardButtons">
-    <set>QDialogButtonBox::Cancel|QDialogButtonBox::Ok</set>
+    <set>QDialogButtonBox::StandardButton::Cancel|QDialogButtonBox::StandardButton::Ok</set>
    </property>
   </widget>
   <widget class="QGroupBox" name="groupBox">
    <property name="geometry">
     <rect>
      <x>10</x>
-     <y>70</y>
-     <width>231</width>
+     <y>10</y>
+     <width>431</width>
      <height>53</height>
     </rect>
    </property>
@@ -70,7 +70,7 @@
      <rect>
       <x>10</x>
       <y>20</y>
-      <width>211</width>
+      <width>411</width>
       <height>20</height>
      </rect>
     </property>
@@ -83,8 +83,8 @@
    <property name="geometry">
     <rect>
      <x>10</x>
-     <y>130</y>
-     <width>231</width>
+     <y>70</y>
+     <width>431</width>
      <height>53</height>
     </rect>
    </property>
@@ -96,51 +96,9 @@
      <rect>
       <x>10</x>
       <y>20</y>
-      <width>211</width>
+      <width>411</width>
       <height>20</height>
      </rect>
-    </property>
-   </widget>
-  </widget>
-  <widget class="QGroupBox" name="groupBox_3">
-   <property name="geometry">
-    <rect>
-     <x>9</x>
-     <y>10</y>
-     <width>231</width>
-     <height>51</height>
-    </rect>
-   </property>
-   <property name="title">
-    <string>Вариант</string>
-   </property>
-   <widget class="QRadioButton" name="rbBios">
-    <property name="geometry">
-     <rect>
-      <x>10</x>
-      <y>20</y>
-      <width>89</width>
-      <height>20</height>
-     </rect>
-    </property>
-    <property name="text">
-     <string notr="true">BIOS</string>
-    </property>
-    <property name="checked">
-     <bool>true</bool>
-    </property>
-   </widget>
-   <widget class="QRadioButton" name="rbMac">
-    <property name="geometry">
-     <rect>
-      <x>120</x>
-      <y>20</y>
-      <width>101</width>
-      <height>20</height>
-     </rect>
-    </property>
-    <property name="text">
-     <string notr="true">Mac address</string>
     </property>
    </widget>
   </widget>

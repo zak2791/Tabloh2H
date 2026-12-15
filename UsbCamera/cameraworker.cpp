@@ -265,6 +265,7 @@ void CameraWorker::videoHandler(packet p)
                     else
                         emit sigFrame(avFrame2QImage(pFrame));
                 }
+                //qDebug()<<(AVPixelFormat)sw_frame->format<<decoderContext->pix_fmt<<encoderContext->pix_fmt;
                 if(isStream){
                     if(!enabledFilter){
                         if(hwType != AV_HWDEVICE_TYPE_NONE)
@@ -634,6 +635,7 @@ int CameraWorker::init_filter(FilteringContext *fctx, AVCodecContext *dec_ctx, A
                  dec_ctx->pkt_timebase.num, dec_ctx->pkt_timebase.den,
                  dec_ctx->sample_aspect_ratio.num,
                  dec_ctx->sample_aspect_ratio.den);
+        qDebug()<<args;
 
         ret = avfilter_graph_create_filter(&buffersrc_ctx, buffersrc, "in",
                                            args, NULL, filter_graph);

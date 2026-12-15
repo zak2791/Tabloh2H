@@ -5,6 +5,7 @@
 #include "qframe.h"
 #include "qgraphicsview.h"
 #include "qlabel.h"
+#include "qopenglwidget.h"
 #include "qpushbutton.h"
 #include <QVideoSink>
 #include <QAudioOutput>
@@ -30,6 +31,9 @@ PlayerPc::PlayerPc(QWidget *parent)
     view->setMouseTracking(true);
     view->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     view->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+
+    view->setViewport(new QOpenGLWidget());
+    view->setRenderHint(QPainter::SmoothPixmapTransform);
 
     selectVideo = new QComboBox;
     selectVideo->setSizeAdjustPolicy(QComboBox::AdjustToContents);

@@ -1,5 +1,6 @@
 #include "recordworker.h"
 #include "qdebug.h"
+//#include <QMessageBox>
 
 static const char* av_make_error(int errnum){
     static char str[AV_ERROR_MAX_STRING_SIZE];
@@ -20,15 +21,17 @@ RecordWorker::~RecordWorker(){
 
 }
 
-
-
 void RecordWorker::start(){
     qDebug()<<url;
+    int ret;
     QByteArray ba = url.toUtf8();
     const char* file = ba.constData();
     avformat_alloc_output_context2(&outputContext, NULL, "mp4", file);
-    if (!outputContext) {
+    if (outputContext) {
         qDebug()<<"Could not deduce output format from file extension: using MPEG.";
+        //QMessageBox::critical(nullptr, "Ошибка", "Ошибка создания файла", QMessageBox::Ok, QMessageBox::NoButton);
+        emit error(1);
+        return;
     }
 
     addNewAudioStream(outputContext);
@@ -54,15 +57,21 @@ void RecordWorker::start(){
         firstKeyFrames.insert(numTracks, 0);
     }
     if (!(outputContext->oformat->flags & AVFMT_NOFILE)) {
-        int ret = avio_open(&outputContext->pb, file, AVIO_FLAG_WRITE);
+        ret = avio_open(&outputContext->pb, file, AVIO_FLAG_WRITE);
         if (ret < 0) {
             qDebug()<<"Could not open output file '%s'"<<file;
+            avformat_free_context(outputContext);
+            emit error(2);
+            return;
         }
     }
     av_dump_format(outputContext, 0, file, 1);
-    int ret = avformat_write_header(outputContext, NULL);
+    ret = avformat_write_header(outputContext, NULL);
     if (ret < 0) {
         qDebug()<<"Error avformat_write_header\n"<<av_make_error(ret);
+        avformat_free_context(outputContext);
+        emit error(3);
+        return;
     }
     emit started();
 }
@@ -74,10 +83,11 @@ void RecordWorker::setAvailableCams(){
 void RecordWorker::packetHandler(packet p, int track){
 
     QByteArray ba;
-
     int firstVideoSize = 0;
     if(track > 0){
+        //firstPackets[track - 1] = NULL;
         if(firstPackets.at(track - 1) != NULL){
+            qDebug()<<"firstPackets != NULL"<<firstPackets.at(track - 1)->data.size();
             p.flags = 2;
             (*firstPackets.at(track - 1)).pts = p.pts;
             ba = (*firstPackets.at(track - 1)).data;

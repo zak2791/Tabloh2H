@@ -6,18 +6,18 @@ QMAKE_CXXFLAGS_RELEASE -= -O0
 RC_ICONS = appico.ico
 
 QT += core \
-       gui\
+        gui\
         widgets \
-       qml \
-       multimedia \
-       svg \
-       quickwidgets \
-       network \
-       multimediawidgets \
-       svgwidgets \
-       httpserver \
-       concurrent \
-       openglwidgets
+        qml \
+        multimedia \
+        svg \
+        quickwidgets \
+        network \
+        multimediawidgets \
+        svgwidgets \
+        httpserver \
+        concurrent \
+        openglwidgets
 
 HEADERS += $$files(*.h) \
            $$files(UsbCamera/*.h) \

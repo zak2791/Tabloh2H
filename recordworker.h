@@ -61,6 +61,7 @@ private:
 
 signals:
     void started(void);
+    void error(int);
     void stopped(void);
 
 };

@@ -40,7 +40,7 @@ typedef struct FilteringContext {
     AVFrame *filtered_frame;
 } FilteringContext;
 
-class CameraWorker  : public QObject
+class CameraWorker : public QObject
 {
     Q_OBJECT
 public:

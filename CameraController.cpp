@@ -1,6 +1,7 @@
 #include "CameraController.h"
 #include "qdatetime.h"
 #include "qdir.h"
+#include "qmessagebox.h"
 #include "qsettings.h"
 #include "ui_CameraController.h"
 #include <QFileDialog>
@@ -286,8 +287,10 @@ QStringList CameraController::getCamParameters(QString device)
 }
 
 void CameraController::slotVideo1(packet p){
-    if(firstVideoPacket1.data.size() == 0)
+    if(firstVideoPacket1.data.size() == 0){
         firstVideoPacket1 = p;
+        qDebug()<<"slotVideo1 "<<firstVideoPacket1.data.size();
+    }
     emit sigPacket(p, 1);
 }
 
@@ -419,6 +422,9 @@ void CameraController::startRecord(bool b, QString s){
         });
         connect(recorder, &RecordWorker::stopped, this, [this](){
             ui->lblRec->setStatusRec(false);
+        });
+        connect(recorder, &RecordWorker::error, this, [this](int error){
+            QMessageBox::critical(this, "Ошибка", "Ошибка " + QString::number(error), QMessageBox::Ok, QMessageBox::NoButton);
         });
         recorder->moveToThread(threadRecorder);
         threadRecorder->start();

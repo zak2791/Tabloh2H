@@ -4,11 +4,14 @@
 #include <QOpenGLWidget>
 #include "CameraWorker.h"
 #include "qprocess.h"
+#include "qsvgrenderer.h"
 #include "qtcpserver.h"
 #include "qtcpsocket.h"
 #include <QTimer>
 #include <QThread>
+//#include "qlabel.h"
 
+enum ConnectStatus {not_defined, connected, not_connected, not_paired};
 
 class UsbCameraWidget : public QOpenGLWidget
 {
@@ -25,6 +28,8 @@ public:
 
 private:
 
+    ConnectStatus connectStatus;
+
     QThread* thread = NULL;
     QImage image;
     int cameraNumber;
@@ -40,6 +45,11 @@ private:
     QTcpServer* serverVideo;
     QString hwDecoder;
 
+    QSvgRenderer renderer;
+
+    //QLabel lblConnect;
+
+
     int portConnect;
     int portVideo;
     int portAudio;
@@ -54,7 +64,7 @@ private:
     bool isUpdate;
     bool isSound;
     QString urlVk;
-    QImage redImage;
+    //QImage redImage;
     bool isWorking = false;
     int port;
 

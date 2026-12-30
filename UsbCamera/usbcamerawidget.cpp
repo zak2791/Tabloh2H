@@ -1,4 +1,5 @@
 #include "usbcamerawidget.h"
+
 #include "qtcpserver.h"
 #include "qtcpsocket.h"
 #include <QPainter>
@@ -6,12 +7,9 @@
 UsbCameraWidget::UsbCameraWidget(QWidget *parent)
     : QOpenGLWidget(parent){
 
-    //qDebug()<<"UsbCameraWidget";
+    connectStatus = not_defined;
+
     thread = new QThread(this);
-    // qDebug()<<"thread = "<<thread;
-    redImage = QImage(320, 240, QImage::Format_RGB32);
-    redImage.fill(Qt::red);
-    drawFrame(redImage);
 
     procSetupPorts1.setProgram("platform-tools/adb");
     procSetupPorts2.setProgram("platform-tools/adb");
@@ -33,24 +31,31 @@ UsbCameraWidget::UsbCameraWidget(QWidget *parent)
     procFindDevice.setArguments({"devices"});
 
     connect(&procFindDevice, &QProcess::readyRead, this, [this](){
-        qDebug()<<"procFindDevice";
+        //qDebug()<<"procFindDevice";
         QString devices = procFindDevice.readAll();
         if(devices.contains(device)){
+            if(devices.contains("unauthorized")){
+                connectStatus = not_paired;
+                renderer.load(static_cast<const QString>(":/images/not_paired.svg"));
+            }
+            else
+                connectStatus = connected;
+            //qDebug()<<devices;
             setupPorts();
-            // QProcess process;
-            // process.setProgram("platform-tools/adb");
-            // process.setArguments({"-s", device, "shell", "monkey", "-p", "com.example.replaycamera", "1"});
-            // process.start();
             socket.connectToHost(QHostAddress::LocalHost, portConnect);
         }
         else{
-            if(isWorking)
+            if(isWorking){
                 QTimer::singleShot(1000, this, [this](){procFindDevice.start();} );
+                connectStatus = not_connected;
+                renderer.load(static_cast<const QString>(":/images/not_connected.svg"));
+            }
         }
+        update();
     });
 
     connect(&socket, &QAbstractSocket::disconnected, this, [this](){
-        drawFrame(redImage);
+        drawFrame(QImage());
         if(!isWorking)
             socket.close();
         else{
@@ -163,7 +168,7 @@ void UsbCameraWidget::stopCamera(){
         //worker->deleteLater();
         //thread->deleteLater();
     }
-    drawFrame(redImage);
+    drawFrame(QImage());
     emit sigCamOff();
 }
 
@@ -198,11 +203,63 @@ void UsbCameraWidget::drawFrame(QImage img){
 void UsbCameraWidget::paintEvent(QPaintEvent *event)
 {
     Q_UNUSED(event);
-    QPainter painter;
-    painter.begin(this);
-    painter.setRenderHint(QPainter::Antialiasing);
-    painter.drawImage(QRect(0, 0, width(), height()), image);
-    painter.end();
+
+    QPainter painter(this);
+    if(!image.isNull()){
+        painter.drawImage(QRect(0, 0, width(), height()), image);
+        return;
+    }
+
+    painter.fillRect(QRect(0, 0, width(), height()), QBrush(Qt::red));
+
+    if(connectStatus == not_defined || connectStatus == connected)
+        return;
+
+    // Кадр камеры
+
+    //QString(":/images/not_connected.svg"));
+
+    //painter.drawImage(QRect(0, 0, width(), height()), image);
+    // if(connectStatus == not_connected)
+    //     renderer.load(static_cast<const QString>(":/images/not_connected.svg"));
+    // else
+    //     renderer.load(static_cast<const QString>(":/images/not_paired.svg"));
+
+    if (!renderer.isValid())
+        return;
+    renderer.setAspectRatioMode(Qt::KeepAspectRatio);
+
+    // 1. Целевой размер иконки в логических пикселях — крутите этот коэффициент
+    const qreal iconSize = qMin(width(), height()) * 0.8;
+
+    const QSizeF scene = renderer.defaultSize();
+    const qreal k = iconSize / qMax(scene.width(), scene.height());
+    const QSizeF logical(scene.width() * k, scene.height() * k);
+
+    // 2. Рендер с запасом в oversample раз
+    const int oversample = 4;
+    const QSize phys(qCeil(logical.width()  * oversample),
+                     qCeil(logical.height() * oversample));
+
+    QImage big(phys, QImage::Format_ARGB32_Premultiplied);
+    big.fill(Qt::transparent);
+
+    {
+        QPainter p(&big);
+        p.setRenderHints(QPainter::Antialiasing | QPainter::SmoothPixmapTransform);
+        renderer.render(&p, QRectF(QPointF(0, 0), QSizeF(phys)));
+    }
+
+    // 3. Плавное уменьшение до физического размера экрана
+    const qreal dpr = devicePixelRatioF();
+    QImage small = big.scaled(qCeil(logical.width()  * dpr),
+                              qCeil(logical.height() * dpr),
+                              Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+    small.setDevicePixelRatio(dpr);
+
+    // 4. Отрисовка по центру
+    painter.drawImage(QPoint((width()  - qRound(logical.width()))  / 2,
+                             (height() - qRound(logical.height())) / 2), small);
 }
 
 

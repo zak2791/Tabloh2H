@@ -266,6 +266,7 @@ CameraController::~CameraController()
 
 QStringList CameraController::getCamParameters(QString device)
 {
+    qDebug()<<"getCamParameters";
     procGetCamParameters.setProgram("platform-tools/adb");
     procGetCamParameters.setArguments({"-s", device, "forward", "tcp:6666", "tcp:6666"});
     procGetCamParameters.start();

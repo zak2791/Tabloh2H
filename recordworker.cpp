@@ -26,8 +26,8 @@ void RecordWorker::start(){
     int ret;
     QByteArray ba = url.toUtf8();
     const char* file = ba.constData();
-    avformat_alloc_output_context2(&outputContext, NULL, "mp4", file);
-    if (outputContext) {
+    ret = avformat_alloc_output_context2(&outputContext, NULL, "mp4", file);
+    if (ret < 0) {
         qDebug()<<"Could not deduce output format from file extension: using MPEG.";
         //QMessageBox::critical(nullptr, "Ошибка", "Ошибка создания файла", QMessageBox::Ok, QMessageBox::NoButton);
         emit error(1);

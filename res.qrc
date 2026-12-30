@@ -66,5 +66,7 @@
         <file>images/CheckBoxVideoUncheckedDisabled.png</file>
         <file>images/lost_active.svg</file>
         <file>images/lost_no_active.svg</file>
+        <file>images/not_paired.svg</file>
+        <file>images/not_connected.svg</file>
     </qresource>
 </RCC>

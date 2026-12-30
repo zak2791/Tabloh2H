@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Creator: CorelDRAW -->
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="70mm" height="70mm" version="1.1" style="shape-rendering:geometricPrecision; text-rendering:geometricPrecision; image-rendering:optimizeQuality; fill-rule:evenodd; clip-rule:evenodd"
+viewBox="0 0 7000 7000"
+ xmlns:xlink="http://www.w3.org/1999/xlink"
+ xmlns:xodm="http://www.corel.com/coreldraw/odm/2003">
+ <defs>
+  <style type="text/css">
+   <![CDATA[
+    .str0 {stroke:white;stroke-width:400;stroke-miterlimit:22.9256}
+    .str2 {stroke:#FEFEFE;stroke-width:400;stroke-linecap:round;stroke-miterlimit:22.9256}
+    .str1 {stroke:#FEFEFE;stroke-width:400;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:22.9256}
+    .fil0 {fill:none}
+   ]]>
+  </style>
+ </defs>
+ <g id="Слой_x0020_4">
+  <metadata id="CorelCorpID_0Corel-Layer"/>
+  <circle class="fil0 str0" cx="3485.74" cy="3504.6" r="3250"/>
+ </g>
+ <g id="Слой_x0020_1">
+  <metadata id="CorelCorpID_1Corel-Layer"/>
+  <line class="fil0 str1" x1="2994.8" y1="3505.2" x2="2958.56" y2= "3505.2" />
+  <polygon class="fil0 str1" points="3244.8,3505.2 2244.8,2505.2 "/>
+  <line class="fil0 str1" x1="2244.8" y1="4505.2" x2="3244.8" y2= "3505.2" />
+  <path class="fil0 str1" d="M2958.56 3505.2l-462.08 0 -501.68 0c-1000,0 -1000,-1000 -1000,-1000"/>
+  <line class="fil0 str2" x1="2994.8" y1="3505.2" x2="3244.8" y2= "3505.2" />
+  <polyline class="fil0 str2" points="3744.8,2505.2 4744.8,3505.2 3744.8,4505.2 "/>
+  <path class="fil0 str2" d="M5994.8 4505.2c0,-1000 -1000,-1000 -1000,-1000l-250 0"/>
+ </g>
+</svg>

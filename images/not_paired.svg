@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Creator: CorelDRAW -->
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="70mm" height="70mm" version="1.1" style="shape-rendering:geometricPrecision; text-rendering:geometricPrecision; image-rendering:optimizeQuality; fill-rule:evenodd; clip-rule:evenodd"
+viewBox="0 0 7000 7000"
+ xmlns:xlink="http://www.w3.org/1999/xlink"
+ xmlns:xodm="http://www.corel.com/coreldraw/odm/2003">
+ <defs>
+  <style type="text/css">
+   <![CDATA[
+    .str0 {stroke:white;stroke-width:400;stroke-miterlimit:22.9256}
+    .str1 {stroke:white;stroke-width:400;stroke-linecap:round;stroke-miterlimit:22.9256}
+    .fil0 {fill:none}
+   ]]>
+  </style>
+ </defs>
+ <g id="Слой_x0020_4">
+  <metadata id="CorelCorpID_0Corel-Layer"/>
+  <circle class="fil0 str0" cx="3485.74" cy="3504.6" r="3250"/>
+ </g>
+ <g id="Слой_x0020_1">
+  <metadata id="CorelCorpID_1Corel-Layer"/>
+  <path class="fil0 str1" d="M3880.15 3885.75c64.93,-128.53 105.59,-289.5 105.59,-491.15 0,0 -0.01,-1000 -1000,-1000l-1000 0c-1000,0 -1000,1000 -1000,1000 0,1000 1000,1000 1000,1000l810.73 0"/>
+ </g>
+ <g id="Слой_x0020_2">
+  <metadata id="CorelCorpID_2Corel-Layer"/>
+  <path class="fil0 str1" d="M3106.92 2902.47c-121.11,247.35 -121.18,492.13 -121.18,492.13m3000 0c0,1000 -1000,1000 -1000,1000m0 -2000c1000,0 1000,1000 1000,1000m-1815.74 -1000l815.74 0m-2000 1000c0,1000 1000,1000 1000,1000l1000 0"/>
+ </g>
+</svg>
